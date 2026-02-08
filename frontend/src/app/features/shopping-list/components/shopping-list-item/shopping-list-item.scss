@@ -1,0 +1,37 @@
+.shopping-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid #f0f0f0;
+  cursor: pointer;
+  transition: background-color 0.2s;
+
+  &:hover {
+    background-color: #f5f5f5;
+  }
+
+  &.checked {
+    .item-name {
+      text-decoration: line-through;
+      color: #999;
+    }
+  }
+
+  .checkbox {
+    font-size: 1.1rem;
+    color: #4caf50;
+  }
+
+  .item-name {
+    flex: 1;
+    font-size: 0.9rem;
+    text-transform: capitalize;
+  }
+
+  .item-quantity {
+    font-size: 0.8rem;
+    color: #666;
+    font-weight: 600;
+  }
+}

@@ -1,0 +1,77 @@
+<div class="recipes-panel">
+  <!-- Detail view -->
+  @if (selectedRecipe) {
+    <app-recipe-detail
+      [recipe]="selectedRecipe"
+      (goBack)="OnGoBack()"
+      (toggleFavorite)="OnToggleFavorite($event)"
+      (addToPlanning)="OnAddToPlanning($event)">
+    </app-recipe-detail>
+  } @else {
+    <!-- Search bar -->
+    <div class="search-section">
+      <div class="search-bar">
+        <input
+          type="text"
+          placeholder="Rechercher une recette sur Marmiton..."
+          [(ngModel)]="searchQuery"
+          (ngModelChange)="OnSearchChange()">
+      </div>
+
+      <button
+        class="favorites-toggle"
+        [class.active]="showFavoritesOnly"
+        (click)="ToggleFavoritesView()">
+        {{ showFavoritesOnly ? '★ Favoris' : '☆ Favoris' }}
+      </button>
+    </div>
+
+    <!-- Loading indicator -->
+    @if (isLoading) {
+      <div class="loading">Chargement...</div>
+    }
+
+    <!-- Favorites list -->
+    @if (showFavoritesOnly) {
+      <div class="favorites-section">
+        <h4>Mes favoris</h4>
+        @if (favorites.length === 0) {
+          <p class="empty-state">Aucun favori pour le moment.</p>
+        }
+        @for (fav of favorites; track fav.id) {
+          <div class="favorite-item" (click)="OnViewDetail(fav.recipeMarmitonId)">
+            @if (fav.recipeImageUrl) {
+              <img [src]="fav.recipeImageUrl" [alt]="fav.recipeTitle" class="fav-img">
+            }
+            <span class="fav-title">{{ fav.recipeTitle }}</span>
+          </div>
+        }
+      </div>
+    } @else {
+      <!-- Search results -->
+      <div class="results-grid">
+        @for (recipe of searchResults; track recipe.marmitonId) {
+          <app-recipe-card
+            [recipe]="recipe"
+            (viewDetail)="OnViewDetail($event)"
+            (toggleFavorite)="OnToggleFavorite($event)"
+            (addToPlanning)="OnAddToPlanning($event)">
+          </app-recipe-card>
+        }
+      </div>
+
+      @if (!isLoading && searchResults.length === 0 && searchQuery.length > 0) {
+        <p class="empty-state">Aucun résultat trouvé.</p>
+      }
+    }
+  }
+
+  <!-- Plan dialog -->
+  @if (showPlanDialog) {
+    <app-plan-dialog
+      [marmitonId]="planningMarmitonId"
+      (confirm)="OnPlanConfirm($event)"
+      (cancel)="OnPlanCancel()">
+    </app-plan-dialog>
+  }
+</div>

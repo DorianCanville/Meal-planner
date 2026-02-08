@@ -1,0 +1,39 @@
+<div class="recipe-card" (click)="OnViewDetail()">
+  <div class="card-image">
+    @if (recipe.imageUrl) {
+      <img [src]="recipe.imageUrl" [alt]="recipe.title" loading="lazy">
+    } @else {
+      <div class="placeholder-image">Pas d'image</div>
+    }
+  </div>
+
+  <div class="card-content">
+    <h4 class="card-title">{{ recipe.title }}</h4>
+
+    <div class="card-meta">
+      @if (recipe.prepTime) {
+        <span class="meta-item">{{ recipe.prepTime }} min</span>
+      }
+      @if (recipe.difficulty) {
+        <span class="meta-item">{{ recipe.difficulty }}</span>
+      }
+    </div>
+
+    <div class="card-actions">
+      <button
+        class="btn-favorite"
+        [class.is-favorite]="recipe.isFavorite"
+        (click)="OnToggleFavorite($event)"
+        [title]="recipe.isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris'">
+        {{ recipe.isFavorite ? '★' : '☆' }}
+      </button>
+
+      <button
+        class="btn-plan"
+        (click)="OnAddToPlanning($event)"
+        title="Ajouter au planning">
+        + Planifier
+      </button>
+    </div>
+  </div>
+</div>

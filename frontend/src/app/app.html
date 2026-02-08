@@ -1,0 +1,35 @@
+<div class="app-layout">
+  <!-- Calendrier (70% gauche) -->
+  <main class="calendar-section">
+    <app-calendar-view></app-calendar-view>
+  </main>
+
+  <!-- Panneau latéral (30% droite) -->
+  <aside class="side-panel">
+    <!-- Onglets -->
+    <nav class="tab-bar">
+      <button
+        class="tab-btn"
+        [class.active]="activeTab === 'recipes'"
+        (click)="SetActiveTab('recipes')">
+        Recettes
+      </button>
+      <button
+        class="tab-btn"
+        [class.active]="activeTab === 'shopping'"
+        (click)="SetActiveTab('shopping')">
+        Liste de courses
+      </button>
+    </nav>
+
+    <!-- Contenu des onglets -->
+    <div class="tab-content">
+      @if (activeTab === 'recipes') {
+        <app-recipes-panel></app-recipes-panel>
+      }
+      @if (activeTab === 'shopping') {
+        <app-shopping-list-panel></app-shopping-list-panel>
+      }
+    </div>
+  </aside>
+</div>

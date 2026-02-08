@@ -1,0 +1,41 @@
+<div class="shopping-list-panel">
+  <div class="date-selector">
+    <h4>Liste de courses</h4>
+
+    <div class="date-inputs">
+      <div class="date-group">
+        <label for="startDate">Du</label>
+        <input type="date" id="startDate" [(ngModel)]="startDate">
+      </div>
+
+      <div class="date-group">
+        <label for="endDate">Au</label>
+        <input type="date" id="endDate" [(ngModel)]="endDate">
+      </div>
+    </div>
+
+    <button class="generate-btn" (click)="GenerateList()" [disabled]="isLoading">
+      {{ isLoading ? 'Génération...' : 'Générer la liste' }}
+    </button>
+  </div>
+
+  @if (isLoading) {
+    <div class="loading">Calcul des ingrédients...</div>
+  }
+
+  @if (hasGenerated && !isLoading) {
+    <div class="list-header">
+      <span class="item-count">{{ totalItems }} ingrédient{{ totalItems > 1 ? 's' : '' }}</span>
+    </div>
+
+    @if (shoppingItems.length === 0) {
+      <p class="empty-state">Aucun repas planifié sur cette période.</p>
+    } @else {
+      <div class="items-list">
+        @for (item of shoppingItems; track item.name) {
+          <app-shopping-list-item [item]="item"></app-shopping-list-item>
+        }
+      </div>
+    }
+  }
+</div>

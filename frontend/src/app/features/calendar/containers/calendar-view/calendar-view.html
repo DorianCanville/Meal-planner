@@ -1,0 +1,29 @@
+<div class="calendar-container">
+  <!-- Header avec navigation mois -->
+  <div class="calendar-header">
+    <button class="nav-btn" (click)="PreviousMonth()">&laquo; Précédent</button>
+    <h2 class="month-label">{{ currentMonthLabel }}</h2>
+    <button class="nav-btn" (click)="NextMonth()">Suivant &raquo;</button>
+  </div>
+
+  <!-- Jours de la semaine -->
+  <div class="weekday-row">
+    @for (day of weekDayLabels; track day) {
+      <div class="weekday-label">{{ day }}</div>
+    }
+  </div>
+
+  <!-- Grille du calendrier -->
+  <div class="calendar-grid">
+    @for (day of calendarDays; track day.toISOString()) {
+      <app-calendar-day
+        [date]="day"
+        [meals]="GetMealsForDay(day)"
+        [isToday]="IsToday(day)"
+        [isCurrentMonth]="IsCurrentMonth(day)"
+        (removeMeal)="OnRemoveMeal($event)"
+        (dayClicked)="OnDayClicked($event)">
+      </app-calendar-day>
+    }
+  </div>
+</div>

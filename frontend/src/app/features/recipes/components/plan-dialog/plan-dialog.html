@@ -1,0 +1,24 @@
+<div class="dialog-overlay" (click)="OnCancel()">
+  <div class="dialog-content" (click)="$event.stopPropagation()">
+    <h4>Planifier cette recette</h4>
+
+    <div class="form-group">
+      <label for="planDate">Date</label>
+      <input type="date" id="planDate" [(ngModel)]="selectedDate">
+    </div>
+
+    <div class="form-group">
+      <label for="mealType">Type de repas</label>
+      <select id="mealType" [(ngModel)]="selectedMealType">
+        @for (type of mealTypes; track type) {
+          <option [value]="type">{{ mealTypeLabels[type] }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="dialog-actions">
+      <button class="btn-cancel" (click)="OnCancel()">Annuler</button>
+      <button class="btn-confirm" (click)="OnConfirm()">Confirmer</button>
+    </div>
+  </div>
+</div>

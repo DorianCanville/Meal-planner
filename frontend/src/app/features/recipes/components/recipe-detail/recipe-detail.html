@@ -1,0 +1,68 @@
+<div class="recipe-detail">
+  <button class="back-btn" (click)="OnGoBack()">&larr; Retour</button>
+
+  <div class="detail-header">
+    @if (recipe.imageUrl) {
+      <img [src]="recipe.imageUrl" [alt]="recipe.title" class="detail-image">
+    }
+    <div class="detail-info">
+      <h3>{{ recipe.title }}</h3>
+
+      <div class="meta-row">
+        @if (recipe.prepTime) {
+          <span class="meta-badge">Préparation : {{ recipe.prepTime }} min</span>
+        }
+        @if (recipe.cookTime) {
+          <span class="meta-badge">Cuisson : {{ recipe.cookTime }} min</span>
+        }
+        @if (recipe.servings) {
+          <span class="meta-badge">{{ recipe.servings }} personnes</span>
+        }
+        @if (recipe.difficulty) {
+          <span class="meta-badge">{{ recipe.difficulty }}</span>
+        }
+      </div>
+
+      <div class="detail-actions">
+        <button
+          class="btn-favorite"
+          [class.is-favorite]="recipe.isFavorite"
+          (click)="OnToggleFavorite()">
+          {{ recipe.isFavorite ? '★ Favori' : '☆ Ajouter aux favoris' }}
+        </button>
+        <button class="btn-plan" (click)="OnAddToPlanning()">+ Planifier</button>
+      </div>
+    </div>
+  </div>
+
+  @if (recipe.description) {
+    <p class="description">{{ recipe.description }}</p>
+  }
+
+  <div class="detail-sections">
+    <!-- Ingrédients -->
+    <div class="section">
+      <h4>Ingrédients</h4>
+      <ul class="ingredients-list">
+        @for (ingredient of recipe.ingredients; track ingredient.name) {
+          <li>
+            @if (ingredient.quantity) {
+              <strong>{{ ingredient.quantity }} {{ ingredient.unit }}</strong>
+            }
+            {{ ingredient.name }}
+          </li>
+        }
+      </ul>
+    </div>
+
+    <!-- Étapes -->
+    <div class="section">
+      <h4>Préparation</h4>
+      <ol class="steps-list">
+        @for (step of recipe.steps; track step.order) {
+          <li>{{ step.description }}</li>
+        }
+      </ol>
+    </div>
+  </div>
+</div>

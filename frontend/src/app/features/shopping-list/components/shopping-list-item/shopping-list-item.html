@@ -1,0 +1,7 @@
+<div class="shopping-item" [class.checked]="isChecked" (click)="ToggleCheck()">
+  <span class="checkbox">{{ isChecked ? '☑' : '☐' }}</span>
+  <span class="item-name">{{ item.name }}</span>
+  @if (item.totalQuantity > 0) {
+    <span class="item-quantity">{{ item.totalQuantity }} {{ item.unit }}</span>
+  }
+</div>

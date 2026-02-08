@@ -1,0 +1,23 @@
+<div
+  class="calendar-day"
+  [class.today]="isToday"
+  [class.other-month]="!isCurrentMonth"
+  (click)="OnDayClick()">
+
+  <span class="day-number">{{ date | date:'d' }}</span>
+
+  <div class="meals-list">
+    @for (meal of meals; track meal.id) {
+      <div class="meal-chip" [title]="meal.recipeTitle">
+        <span class="meal-type">{{ mealTypeLabels[meal.mealType] || meal.mealType }}</span>
+        <span class="meal-title">{{ meal.recipeTitle }}</span>
+        <button
+          class="remove-btn"
+          (click)="OnRemoveMeal(meal.id, $event)"
+          title="Supprimer">
+          &times;
+        </button>
+      </div>
+    }
+  </div>
+</div>
