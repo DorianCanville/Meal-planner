@@ -2,14 +2,56 @@
   class="calendar-day"
   [class.today]="isToday"
   [class.other-month]="!isCurrentMonth"
-  (click)="OnDayClick()">
+  [class.has-meals]="meals.length > 0"
+  [class.is-dragging]="isDragging">
 
-  <span class="day-number">{{ date | date:'d' }}</span>
+  <div class="day-header">
+    <span class="day-number" [class.today-number]="isToday">{{ date | date:'d' }}</span>
+  </div>
 
-  <div class="meals-list">
-    @for (meal of meals; track meal.id) {
-      <div class="meal-chip" [title]="meal.recipeTitle">
-        <span class="meal-type">{{ mealTypeLabels[meal.mealType] || meal.mealType }}</span>
+  <!-- Lunch zone (top) -->
+  <div
+    class="drop-zone zone-lunch"
+    [class.drop-active]="dropZone === 'lunch'"
+    (dragover)="OnDragOver($event, 'lunch')"
+    (dragleave)="OnDragLeave($event)"
+    (drop)="OnDrop($event, 'lunch')">
+    <span class="zone-label">Midi</span>
+    @for (meal of lunchMeals; track meal.id) {
+      <div
+        class="meal-chip meal-lunch"
+        [title]="meal.recipeTitle"
+        draggable="true"
+        (dragstart)="OnMealDragStart($event, meal)"
+        (click)="OnMealClick(meal.recipeMarmitonId, $event)">
+        <span class="meal-dot"></span>
+        <span class="meal-title">{{ meal.recipeTitle }}</span>
+        <button
+          class="remove-btn"
+          (click)="OnRemoveMeal(meal.id, $event)"
+          title="Supprimer">
+          &times;
+        </button>
+      </div>
+    }
+  </div>
+
+  <!-- Dinner zone (bottom) -->
+  <div
+    class="drop-zone zone-dinner"
+    [class.drop-active]="dropZone === 'dinner'"
+    (dragover)="OnDragOver($event, 'dinner')"
+    (dragleave)="OnDragLeave($event)"
+    (drop)="OnDrop($event, 'dinner')">
+    <span class="zone-label">Soir</span>
+    @for (meal of dinnerMeals; track meal.id) {
+      <div
+        class="meal-chip meal-dinner"
+        [title]="meal.recipeTitle"
+        draggable="true"
+        (dragstart)="OnMealDragStart($event, meal)"
+        (click)="OnMealClick(meal.recipeMarmitonId, $event)">
+        <span class="meal-dot"></span>
         <span class="meal-title">{{ meal.recipeTitle }}</span>
         <button
           class="remove-btn"

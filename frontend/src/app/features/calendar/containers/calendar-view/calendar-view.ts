@@ -1,35 +1,43 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Subject, takeUntil } from 'rxjs';
 import { CalendarDayComponent } from '../../components/calendar-day/calendar-day';
 import { PlanningService } from '../../../../core/services/planning.service';
+import { RecipeService } from '../../../../core/services/recipe.service';
 import { IPlannedMeal } from '../../../../core/models/planning.model';
 
-/**
- * Smart component: manages calendar state and API communication.
- * Delegates rendering to CalendarDayComponent.
- */
 @Component({
   selector: 'app-calendar-view',
   standalone: true,
   imports: [CommonModule, CalendarDayComponent],
   templateUrl: './calendar-view.html',
-  styleUrl: './calendar-view.scss'
+  styleUrl: './calendar-view.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CalendarViewComponent implements OnInit, OnDestroy {
   currentDate = new Date();
   calendarDays: Date[] = [];
-  plannedMeals: IPlannedMeal[] = [];
+  mealsMap: Map<string, IPlannedMeal[]> = new Map();
   weekDayLabels = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
+  isDragging = false;
 
+  private _plannedMeals: IPlannedMeal[] = [];
   private _destroy$ = new Subject<void>();
 
-  constructor(private readonly _planningService: PlanningService) {}
+  constructor(
+    private readonly _planningService: PlanningService,
+    private readonly _recipeService: RecipeService,
+    private readonly _cdr: ChangeDetectorRef
+  ) {}
 
   ngOnInit(): void {
     this._planningService.plannedMeals$
       .pipe(takeUntil(this._destroy$))
-      .subscribe(meals => this.plannedMeals = meals);
+      .subscribe(meals => {
+        this._plannedMeals = meals;
+        this.BuildMealsMap();
+        this._cdr.markForCheck();
+      });
 
     this.BuildCalendar();
     this.LoadMeals();
@@ -38,6 +46,18 @@ export class CalendarViewComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this._destroy$.next();
     this._destroy$.complete();
+  }
+
+  @HostListener('window:dragstart')
+  OnGlobalDragStart(): void {
+    this.isDragging = true;
+    this._cdr.markForCheck();
+  }
+
+  @HostListener('window:dragend')
+  OnGlobalDragEnd(): void {
+    this.isDragging = false;
+    this._cdr.markForCheck();
   }
 
   get currentMonthLabel(): string {
@@ -64,9 +84,15 @@ export class CalendarViewComponent implements OnInit, OnDestroy {
     this.LoadMeals();
   }
 
+  GoToToday(): void {
+    this.currentDate = new Date();
+    this.BuildCalendar();
+    this.LoadMeals();
+  }
+
   GetMealsForDay(date: Date): IPlannedMeal[] {
-    const dateStr = date.toISOString().split('T')[0];
-    return this.plannedMeals.filter(m => m.date.split('T')[0] === dateStr);
+    const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    return this.mealsMap.get(key) ?? [];
   }
 
   IsToday(date: Date): boolean {
@@ -86,8 +112,37 @@ export class CalendarViewComponent implements OnInit, OnDestroy {
       .subscribe();
   }
 
-  OnDayClicked(date: Date): void {
-    // Future: open meal planning dialog for this day
+  OnMealClicked(marmitonId: string): void {
+    this._recipeService.RequestViewRecipe(marmitonId);
+  }
+
+  OnMealDropped(event: { date: Date; mealType: string; marmitonId: string; existingMealId?: number }): void {
+    const dateStr = `${event.date.getFullYear()}-${String(event.date.getMonth() + 1).padStart(2, '0')}-${String(event.date.getDate()).padStart(2, '0')}`;
+    const dto = { date: dateStr, mealType: event.mealType, marmitonId: event.marmitonId };
+
+    if (event.existingMealId) {
+      this._planningService.MovePlannedMeal(event.existingMealId, dto)
+        .pipe(takeUntil(this._destroy$))
+        .subscribe();
+    } else {
+      this._planningService.AddPlannedMeal(dto)
+        .pipe(takeUntil(this._destroy$))
+        .subscribe();
+    }
+  }
+
+  private BuildMealsMap(): void {
+    const map = new Map<string, IPlannedMeal[]>();
+    for (const meal of this._plannedMeals) {
+      const key = meal.date.split('T')[0];
+      const existing = map.get(key);
+      if (existing) {
+        existing.push(meal);
+      } else {
+        map.set(key, [meal]);
+      }
+    }
+    this.mealsMap = map;
   }
 
   private BuildCalendar(): void {

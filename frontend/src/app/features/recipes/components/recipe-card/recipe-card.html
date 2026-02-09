@@ -1,39 +1,39 @@
-<div class="recipe-card" (click)="OnViewDetail()">
-  <div class="card-image">
+<div class="recipe-card"
+  draggable="true"
+  (dragstart)="OnDragStart($event)"
+  (click)="OnViewDetail()">
+  <div class="card-thumbnail">
     @if (recipe.imageUrl) {
       <img [src]="recipe.imageUrl" [alt]="recipe.title" loading="lazy">
     } @else {
-      <div class="placeholder-image">Pas d'image</div>
+      <div class="placeholder-image">
+        <span class="placeholder-icon">&#127858;</span>
+      </div>
     }
+    <button
+      class="btn-favorite"
+      [class.is-favorite]="recipe.isFavorite"
+      (click)="OnToggleFavorite($event)"
+      [title]="recipe.isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris'">
+      {{ recipe.isFavorite ? '&#9733;' : '&#9734;' }}
+    </button>
   </div>
 
-  <div class="card-content">
+  <div class="card-body">
     <h4 class="card-title">{{ recipe.title }}</h4>
 
     <div class="card-meta">
       @if (recipe.prepTime) {
-        <span class="meta-item">{{ recipe.prepTime }} min</span>
+        <span class="meta-chip">
+          <span class="meta-icon">&#9200;</span>
+          {{ recipe.prepTime }} min
+        </span>
       }
       @if (recipe.difficulty) {
-        <span class="meta-item">{{ recipe.difficulty }}</span>
+        <span class="meta-chip">{{ recipe.difficulty }}</span>
       }
     </div>
 
-    <div class="card-actions">
-      <button
-        class="btn-favorite"
-        [class.is-favorite]="recipe.isFavorite"
-        (click)="OnToggleFavorite($event)"
-        [title]="recipe.isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris'">
-        {{ recipe.isFavorite ? '★' : '☆' }}
-      </button>
-
-      <button
-        class="btn-plan"
-        (click)="OnAddToPlanning($event)"
-        title="Ajouter au planning">
-        + Planifier
-      </button>
-    </div>
+    <span class="drag-hint">&#9776; Glisser pour planifier</span>
   </div>
 </div>

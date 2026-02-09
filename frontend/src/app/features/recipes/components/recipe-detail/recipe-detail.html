@@ -1,68 +1,144 @@
 <div class="recipe-detail">
-  <button class="back-btn" (click)="OnGoBack()">&larr; Retour</button>
+  <!-- Back button -->
+  <button class="back-btn" (click)="OnGoBack()">
+    <span class="back-arrow">&larr;</span> Retour aux recettes
+  </button>
 
-  <div class="detail-header">
+  <!-- Hero image -->
+  <div
+    class="hero"
+    draggable="true"
+    (dragstart)="OnDragStart($event)">
     @if (recipe.imageUrl) {
-      <img [src]="recipe.imageUrl" [alt]="recipe.title" class="detail-image">
+      <img [src]="recipe.imageUrl" [alt]="recipe.title" class="hero-image">
+    } @else {
+      <div class="hero-placeholder">
+        <span>&#127858;</span>
+      </div>
     }
-    <div class="detail-info">
-      <h3>{{ recipe.title }}</h3>
+    <div class="hero-overlay">
+      <span class="drag-badge">&#9776; Glisser vers le calendrier</span>
+    </div>
+    <!-- Favorite button on image -->
+    <button
+      class="hero-favorite"
+      [class.is-favorite]="recipe.isFavorite"
+      (click)="OnToggleFavorite()">
+      {{ recipe.isFavorite ? '&#9733;' : '&#9734;' }}
+    </button>
+  </div>
 
-      <div class="meta-row">
-        @if (recipe.prepTime) {
-          <span class="meta-badge">Préparation : {{ recipe.prepTime }} min</span>
-        }
-        @if (recipe.cookTime) {
-          <span class="meta-badge">Cuisson : {{ recipe.cookTime }} min</span>
-        }
-        @if (recipe.servings) {
-          <span class="meta-badge">{{ recipe.servings }} personnes</span>
-        }
-        @if (recipe.difficulty) {
-          <span class="meta-badge">{{ recipe.difficulty }}</span>
-        }
-      </div>
+  <!-- Title & meta -->
+  <div class="recipe-header">
+    <h2 class="recipe-title">{{ recipe.title }}</h2>
 
-      <div class="detail-actions">
-        <button
-          class="btn-favorite"
-          [class.is-favorite]="recipe.isFavorite"
-          (click)="OnToggleFavorite()">
-          {{ recipe.isFavorite ? '★ Favori' : '☆ Ajouter aux favoris' }}
-        </button>
-        <button class="btn-plan" (click)="OnAddToPlanning()">+ Planifier</button>
-      </div>
+    <div class="meta-strip">
+      @if (recipe.prepTime) {
+        <div class="meta-item">
+          <span class="meta-icon">&#9201;</span>
+          <span class="meta-label">Préparation</span>
+          <span class="meta-value">{{ recipe.prepTime }} min</span>
+        </div>
+      }
+      @if (recipe.cookTime) {
+        <div class="meta-item">
+          <span class="meta-icon">&#128293;</span>
+          <span class="meta-label">Cuisson</span>
+          <span class="meta-value">{{ recipe.cookTime }} min</span>
+        </div>
+      }
+      @if (recipe.servings) {
+        <div class="meta-item">
+          <span class="meta-icon">&#128101;</span>
+          <span class="meta-label">Parts</span>
+          <span class="meta-value">{{ recipe.servings }}</span>
+        </div>
+      }
+      @if (recipe.difficulty) {
+        <div class="meta-item">
+          <span class="meta-icon">&#127859;</span>
+          <span class="meta-label">Niveau</span>
+          <span class="meta-value">{{ recipe.difficulty }}</span>
+        </div>
+      }
     </div>
   </div>
 
   @if (recipe.description) {
-    <p class="description">{{ recipe.description }}</p>
+    <p class="recipe-description">{{ recipe.description }}</p>
   }
 
-  <div class="detail-sections">
-    <!-- Ingrédients -->
-    <div class="section">
-      <h4>Ingrédients</h4>
-      <ul class="ingredients-list">
-        @for (ingredient of recipe.ingredients; track ingredient.name) {
-          <li>
+  <!-- Action bar -->
+  <div class="action-bar">
+    <button class="btn-plan-main" (click)="OnTogglePlanForm()">
+      {{ showPlanForm ? '&#10005; Annuler' : '&#128197; Planifier ce repas' }}
+    </button>
+  </div>
+
+  <!-- Inline planning form -->
+  @if (showPlanForm) {
+    <div class="plan-form">
+      <input
+        type="date"
+        class="plan-date"
+        [(ngModel)]="planDate">
+      <div class="meal-type-toggle">
+        @for (type of mealTypes; track type) {
+          <button
+            class="meal-type-btn"
+            [class.active]="planMealType === type"
+            (click)="planMealType = type">
+            {{ mealTypeLabels[type] }}
+          </button>
+        }
+      </div>
+      <button
+        class="btn-confirm-plan"
+        [disabled]="!planDate"
+        (click)="OnConfirmPlan()">
+        Confirmer
+      </button>
+    </div>
+  }
+
+  <!-- Ingrédients -->
+  <div class="section-card">
+    <h3 class="section-title">
+      <span class="section-icon">&#129388;</span>
+      Ingrédients
+    </h3>
+    <ul class="ingredients-grid">
+      @for (ingredient of recipe.ingredients; track ingredient.name) {
+        <li class="ingredient-item">
+          <span class="ingredient-bullet"></span>
+          <span class="ingredient-text">
             @if (ingredient.quantity) {
-              <strong>{{ ingredient.quantity }} {{ ingredient.unit }}</strong>
+              <strong>{{ ingredient.quantity }}
+                @if (ingredient.unit) {
+                  {{ ingredient.unit }}
+                }
+              </strong>
             }
             {{ ingredient.name }}
-          </li>
-        }
-      </ul>
-    </div>
+          </span>
+        </li>
+      }
+    </ul>
+  </div>
 
-    <!-- Étapes -->
-    <div class="section">
-      <h4>Préparation</h4>
-      <ol class="steps-list">
-        @for (step of recipe.steps; track step.order) {
-          <li>{{ step.description }}</li>
-        }
-      </ol>
+  <!-- Étapes -->
+  <div class="section-card">
+    <h3 class="section-title">
+      <span class="section-icon">&#128209;</span>
+      Préparation
+    </h3>
+    <div class="steps-list">
+      @for (step of recipe.steps; track step.order) {
+        <div class="step-card">
+          <span class="step-number">{{ step.order }}</span>
+          <p class="step-text">{{ step.description }}</p>
+        </div>
+      }
     </div>
   </div>
 </div>

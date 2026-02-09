@@ -39,11 +39,16 @@
           <p class="empty-state">Aucun favori pour le moment.</p>
         }
         @for (fav of favorites; track fav.id) {
-          <div class="favorite-item" (click)="OnViewDetail(fav.recipeMarmitonId)">
+          <div
+            class="favorite-item"
+            draggable="true"
+            (dragstart)="OnFavoriteDragStart($event, fav.recipeMarmitonId)"
+            (click)="OnViewDetail(fav.recipeMarmitonId)">
             @if (fav.recipeImageUrl) {
               <img [src]="fav.recipeImageUrl" [alt]="fav.recipeTitle" class="fav-img">
             }
             <span class="fav-title">{{ fav.recipeTitle }}</span>
+            <span class="fav-drag-hint">&#9776;</span>
           </div>
         }
       </div>
@@ -54,8 +59,7 @@
           <app-recipe-card
             [recipe]="recipe"
             (viewDetail)="OnViewDetail($event)"
-            (toggleFavorite)="OnToggleFavorite($event)"
-            (addToPlanning)="OnAddToPlanning($event)">
+            (toggleFavorite)="OnToggleFavorite($event)">
           </app-recipe-card>
         }
       </div>
@@ -64,14 +68,5 @@
         <p class="empty-state">Aucun résultat trouvé.</p>
       }
     }
-  }
-
-  <!-- Plan dialog -->
-  @if (showPlanDialog) {
-    <app-plan-dialog
-      [marmitonId]="planningMarmitonId"
-      (confirm)="OnPlanConfirm($event)"
-      (cancel)="OnPlanCancel()">
-    </app-plan-dialog>
   }
 </div>

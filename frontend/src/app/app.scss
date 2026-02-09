@@ -1,47 +1,89 @@
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 20px;
+  background-color: var(--bg-secondary);
+  border-bottom: 1px solid var(--border);
+
+  .app-title {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .theme-toggle {
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 1.1rem;
+    line-height: 1;
+
+    &:hover {
+      background-color: var(--bg-tertiary);
+    }
+  }
+}
+
 .app-layout {
   display: flex;
-  height: 100vh;
+  height: calc(100vh - 49px);
   overflow: hidden;
 }
 
-// Calendrier — 70% de la largeur
+// Calendrier — 78% de la largeur
 .calendar-section {
-  flex: 7;
+  flex: 78;
   overflow: hidden;
-  border-right: 2px solid #e0e0e0;
+  border-right: 1px solid var(--border);
 }
 
-// Panneau latéral — 30% de la largeur
+// Panneau latéral — 22% de la largeur
 .side-panel {
-  flex: 3;
+  flex: 22;
+  min-width: 280px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  background-color: var(--bg-primary);
 
   .tab-bar {
     display: flex;
-    border-bottom: 2px solid #e0e0e0;
+    border-bottom: 1px solid var(--border);
+    background-color: var(--bg-secondary);
 
     .tab-btn {
       flex: 1;
       padding: 12px 16px;
       border: none;
-      background: #f5f5f5;
+      background: transparent;
       cursor: pointer;
       font-size: 0.9rem;
       font-weight: 500;
-      color: #666;
-      transition: all 0.2s;
+      color: var(--text-secondary);
+      position: relative;
 
       &:hover {
-        background: #eeeeee;
+        color: var(--text-primary);
+        background-color: var(--bg-tertiary);
       }
 
       &.active {
-        background: white;
-        color: #1976d2;
-        border-bottom: 2px solid #1976d2;
-        margin-bottom: -2px;
+        color: var(--accent);
+        background-color: var(--bg-primary);
+
+        &::after {
+          content: '';
+          position: absolute;
+          bottom: 0;
+          left: 0;
+          right: 0;
+          height: 3px;
+          background-color: var(--accent);
+          border-radius: 3px 3px 0 0;
+        }
       }
     }
   }

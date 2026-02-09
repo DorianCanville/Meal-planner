@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable, BehaviorSubject, tap } from 'rxjs';
+import { Observable, BehaviorSubject, tap, switchMap } from 'rxjs';
 import { IPlannedMeal, ICreatePlannedMeal } from '../models/planning.model';
 import { environment } from '../../../environments/environment';
 
@@ -39,6 +39,12 @@ export class PlanningService {
         const current = this._plannedMeals$.value.filter(m => m.id !== id);
         this._plannedMeals$.next(current);
       })
+    );
+  }
+
+  MovePlannedMeal(oldMealId: number, dto: ICreatePlannedMeal): Observable<IPlannedMeal> {
+    return this.RemovePlannedMeal(oldMealId).pipe(
+      switchMap(() => this.AddPlannedMeal(dto))
     );
   }
 }

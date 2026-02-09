@@ -2,36 +2,77 @@
   height: 100%;
   display: flex;
   flex-direction: column;
-  padding: 16px;
+  padding: 14px 18px;
+  background-color: var(--bg-primary);
 }
 
 .calendar-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 
-  .month-label {
-    font-size: 1.4rem;
-    font-weight: 700;
-    color: #1976d2;
-    text-transform: capitalize;
-    margin: 0;
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    .month-label {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      text-transform: capitalize;
+      margin: 0;
+
+      &::first-letter {
+        color: var(--accent);
+      }
+    }
+
+    .today-btn {
+      background-color: var(--accent-light);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      padding: 4px 12px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.75rem;
+      font-weight: 600;
+
+      &:hover {
+        background-color: var(--accent);
+        color: white;
+      }
+    }
   }
 
-  .nav-btn {
-    background: none;
-    border: 1px solid #1976d2;
-    color: #1976d2;
-    padding: 6px 14px;
-    border-radius: 4px;
-    cursor: pointer;
-    font-size: 0.85rem;
-    transition: all 0.2s;
+  .header-nav {
+    display: flex;
+    gap: 6px;
 
-    &:hover {
-      background-color: #1976d2;
-      color: white;
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 1.2rem;
+      color: var(--text-primary);
+
+      .nav-icon {
+        line-height: 1;
+        font-weight: 700;
+      }
+
+      &:hover {
+        background-color: var(--accent);
+        border-color: var(--accent);
+        color: white;
+      }
     }
   }
 }
@@ -39,15 +80,17 @@
 .weekday-row {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 0;
+  gap: 4px;
+  margin-bottom: 4px;
 
   .weekday-label {
     text-align: center;
     font-weight: 600;
-    font-size: 0.85rem;
-    padding: 8px 0;
-    color: #666;
-    border-bottom: 2px solid #1976d2;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 6px 0;
+    color: var(--text-secondary);
   }
 }
 
@@ -56,5 +99,5 @@
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   grid-template-rows: repeat(6, 1fr);
-  gap: 0;
+  gap: 4px;
 }

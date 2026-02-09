@@ -1,50 +1,146 @@
 .calendar-day {
-  min-height: 100px;
-  padding: 4px;
-  border: 1px solid #e0e0e0;
-  cursor: pointer;
-  transition: background-color 0.2s;
+  min-height: 110px;
+  padding: 5px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
 
   &:hover {
-    background-color: #f5f5f5;
+    background-color: var(--bg-secondary);
+    border-color: var(--text-secondary);
+    box-shadow: 0 2px 8px var(--shadow);
   }
 
   &.today {
-    background-color: #e3f2fd;
-    border-color: #1976d2;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
   }
 
   &.other-month {
-    opacity: 0.4;
+    opacity: 0.35;
+    background-color: var(--bg-secondary);
   }
 
-  .day-number {
-    font-weight: 600;
-    font-size: 0.85rem;
-    color: #333;
+  &.has-meals {
+    border-color: var(--accent);
+    border-style: solid;
   }
 
-  .meals-list {
-    margin-top: 4px;
+  .day-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 1px;
+
+    .day-number {
+      font-weight: 600;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 7px;
+
+      &.today-number {
+        background-color: var(--accent);
+        color: white;
+        font-weight: 700;
+      }
+    }
+  }
+
+  // Drop zones
+  .drop-zone {
+    flex: 1;
     display: flex;
     flex-direction: column;
     gap: 2px;
+    min-height: 32px;
+    border-radius: 6px;
+    padding: 2px 3px;
+    transition: background-color 0.15s, border-color 0.15s;
+    border: 1px dashed transparent;
+    position: relative;
+
+    .zone-label {
+      font-size: 0.65rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-secondary);
+      opacity: 0.5;
+    }
+
+    // Always show zone labels
+    &.zone-lunch .zone-label {
+      color: var(--accent);
+    }
+
+    &.zone-dinner .zone-label {
+      color: var(--success);
+    }
+
+    &.drop-active {
+      border-color: var(--accent);
+      background-color: rgba(249, 115, 22, 0.08);
+
+      .zone-label {
+        opacity: 1;
+      }
+    }
+
+    &.zone-dinner.drop-active {
+      border-color: var(--success);
+      background-color: rgba(34, 197, 94, 0.08);
+    }
+  }
+
+  // Show dashed border during drag
+  &.is-dragging .drop-zone {
+    border-color: var(--border);
+
+    .zone-label {
+      opacity: 0.8;
+    }
   }
 
   .meal-chip {
     display: flex;
     align-items: center;
     gap: 4px;
-    padding: 2px 6px;
-    border-radius: 4px;
-    background-color: #4caf50;
-    color: white;
-    font-size: 0.7rem;
+    padding: 3px 6px;
+    border-radius: 6px;
+    background-color: var(--bg-tertiary);
+    font-size: 0.74rem;
     overflow: hidden;
+    cursor: grab;
+    transition: background-color 0.15s, opacity 0.15s;
 
-    .meal-type {
-      font-weight: 600;
-      white-space: nowrap;
+    &:active {
+      cursor: grabbing;
+    }
+
+    &:hover {
+      background-color: var(--border);
+    }
+
+    .meal-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background-color: var(--accent);
+    }
+
+    &.meal-lunch .meal-dot {
+      background-color: var(--accent);
+    }
+
+    &.meal-dinner .meal-dot {
+      background-color: var(--success);
     }
 
     .meal-title {
@@ -52,20 +148,28 @@
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+      color: var(--text-primary);
+      font-weight: 500;
     }
 
     .remove-btn {
       background: none;
       border: none;
-      color: white;
+      color: var(--text-secondary);
       cursor: pointer;
       font-size: 0.9rem;
       padding: 0 2px;
       line-height: 1;
+      opacity: 0;
+      flex-shrink: 0;
+    }
 
-      &:hover {
-        color: #ffcdd2;
-      }
+    &:hover .remove-btn {
+      opacity: 1;
+    }
+
+    .remove-btn:hover {
+      color: var(--danger);
     }
   }
 }

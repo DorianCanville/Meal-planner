@@ -1,11 +1,10 @@
-import { Component, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Subject, takeUntil, debounceTime, distinctUntilChanged, switchMap, of } from 'rxjs';
 
 import { RecipeCardComponent } from '../../components/recipe-card/recipe-card';
 import { RecipeDetailComponent } from '../../components/recipe-detail/recipe-detail';
-import { PlanDialogComponent } from '../../components/plan-dialog/plan-dialog';
 
 import { RecipeService } from '../../../../core/services/recipe.service';
 import { FavoriteService } from '../../../../core/services/favorite.service';
@@ -26,11 +25,11 @@ import { IFavorite } from '../../../../core/models/favorite.model';
     CommonModule,
     FormsModule,
     RecipeCardComponent,
-    RecipeDetailComponent,
-    PlanDialogComponent
+    RecipeDetailComponent
   ],
   templateUrl: './recipes-panel.html',
-  styleUrl: './recipes-panel.scss'
+  styleUrl: './recipes-panel.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class RecipesPanelComponent implements OnDestroy {
   searchQuery = '';
@@ -38,8 +37,6 @@ export class RecipesPanelComponent implements OnDestroy {
   selectedRecipe: IRecipeDetail | null = null;
   favorites: IFavorite[] = [];
   isLoading = false;
-  showPlanDialog = false;
-  planningMarmitonId = '';
   showFavoritesOnly = false;
 
   private _searchSubject$ = new Subject<string>();
@@ -48,15 +45,24 @@ export class RecipesPanelComponent implements OnDestroy {
   constructor(
     private readonly _recipeService: RecipeService,
     private readonly _favoriteService: FavoriteService,
-    private readonly _planningService: PlanningService
+    private readonly _planningService: PlanningService,
+    private readonly _cdr: ChangeDetectorRef
   ) {
     this._favoriteService.favorites$
       .pipe(takeUntil(this._destroy$))
-      .subscribe(favs => this.favorites = favs);
+      .subscribe(favs => {
+        this.favorites = favs;
+        this._cdr.markForCheck();
+      });
 
     this._favoriteService.LoadFavorites()
       .pipe(takeUntil(this._destroy$))
       .subscribe();
+
+    // Listen for recipe view requests from calendar
+    this._recipeService.viewRecipe$
+      .pipe(takeUntil(this._destroy$))
+      .subscribe(marmitonId => this.OnViewDetail(marmitonId));
 
     // Debounced search
     this._searchSubject$.pipe(
@@ -65,6 +71,7 @@ export class RecipesPanelComponent implements OnDestroy {
       switchMap(query => {
         if (!query.trim()) return of([]);
         this.isLoading = true;
+        this._cdr.markForCheck();
         return this._recipeService.SearchRecipes(query);
       }),
       takeUntil(this._destroy$)
@@ -72,8 +79,12 @@ export class RecipesPanelComponent implements OnDestroy {
       next: results => {
         this.searchResults = results;
         this.isLoading = false;
+        this._cdr.markForCheck();
       },
-      error: () => this.isLoading = false
+      error: () => {
+        this.isLoading = false;
+        this._cdr.markForCheck();
+      }
     });
   }
 
@@ -88,14 +99,19 @@ export class RecipesPanelComponent implements OnDestroy {
 
   OnViewDetail(marmitonId: string): void {
     this.isLoading = true;
+    this._cdr.markForCheck();
     this._recipeService.GetRecipeDetail(marmitonId)
       .pipe(takeUntil(this._destroy$))
       .subscribe({
         next: recipe => {
           this.selectedRecipe = recipe;
           this.isLoading = false;
+          this._cdr.markForCheck();
         },
-        error: () => this.isLoading = false
+        error: () => {
+          this.isLoading = false;
+          this._cdr.markForCheck();
+        }
       });
   }
 
@@ -117,20 +133,15 @@ export class RecipesPanelComponent implements OnDestroy {
     }
   }
 
-  OnAddToPlanning(marmitonId: string): void {
-    this.planningMarmitonId = marmitonId;
-    this.showPlanDialog = true;
-  }
-
-  OnPlanConfirm(dto: ICreatePlannedMeal): void {
-    this.showPlanDialog = false;
+  OnAddToPlanning(dto: ICreatePlannedMeal): void {
     this._planningService.AddPlannedMeal(dto)
       .pipe(takeUntil(this._destroy$))
       .subscribe();
   }
 
-  OnPlanCancel(): void {
-    this.showPlanDialog = false;
+  OnFavoriteDragStart(event: DragEvent, marmitonId: string): void {
+    event.dataTransfer?.setData('text/plain', marmitonId);
+    event.dataTransfer!.effectAllowed = 'copy';
   }
 
   ToggleFavoritesView(): void {

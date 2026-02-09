@@ -13,11 +13,9 @@ export interface ICreatePlannedMeal {
   marmitonId: string;
 }
 
-export const MEAL_TYPES = ['Breakfast', 'Lunch', 'Dinner', 'Snack'] as const;
+export const MEAL_TYPES = ['Lunch', 'Dinner'] as const;
 
 export const MEAL_TYPE_LABELS: Record<string, string> = {
-  Breakfast: 'Petit-déjeuner',
-  Lunch: 'Déjeuner',
-  Dinner: 'Dîner',
-  Snack: 'Collation'
+  Lunch: 'Midi',
+  Dinner: 'Soir'
 };
